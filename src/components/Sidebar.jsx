@@ -19,7 +19,6 @@ function Sidebar() {
 
   return (
     <aside className="sidebar">
-
       {/* LOGO */}
       <div className="logo">
         <h2>BIZYO</h2>
@@ -28,7 +27,6 @@ function Sidebar() {
 
       {/* NAVIGATION */}
       <nav className="sidebar-nav">
-
         <NavLink to="/dashboard">
           📊 <span>Dashboard</span>
         </NavLink>
@@ -49,6 +47,10 @@ function Sidebar() {
           💰 <span>Payments</span>
         </NavLink>
 
+        <NavLink to="/products">
+          📦 <span>Products</span>
+        </NavLink>
+
         <NavLink to="/equipment">
           🏋️ <span>Equipment</span>
         </NavLink>
@@ -60,7 +62,7 @@ function Sidebar() {
         <NavLink to="/restricted-members">
           🚫 <span>Restricted Members</span>
         </NavLink>
-        
+
         <NavLink to="/membership-expiration">
           ⏰ <span>Plan Expiration</span>
         </NavLink>
@@ -76,17 +78,12 @@ function Sidebar() {
             </NavLink>
           </>
         )}
-
       </nav>
 
       {/* LOGOUT */}
-      <button
-        className="logout-btn"
-        onClick={handleLogout}
-      >
+      <button className="logout-btn" onClick={handleLogout}>
         ➜] <span>Logout</span>
       </button>
-
     </aside>
   );
 }

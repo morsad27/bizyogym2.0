@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Members from "./pages/Members";
@@ -13,96 +12,51 @@ import RestrictedMembers from "./pages/RestrictedMembers";
 import ActivityLogs from "./pages/ActivityLogs";
 import MembershipExpiration from "./pages/MembershipExpiration";
 import StaffAccounts from "./pages/StaffAccounts";
-
 import ProtectedRoute from "./components/ProtectedRoute";
+import Products from "./pages/Products";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-
-        {/* =========================================
-            LOGIN
-        ========================================= */}
+        {/* LOGIN */}
         <Route path="/" element={<Login />} />
 
-        {/* =========================================
-            LOGGED-IN USERS
-        ========================================= */}
+        {/* LOGGED-IN USERS */}
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
+            {/* ADMIN + STAFF */}
+            <Route path="/dashboard" element={<Dashboard />} />
 
-            {/* =====================================
-                ADMIN + STAFF
-            ===================================== */}
+            <Route path="/members" element={<Members />} />
 
-            <Route
-              path="/dashboard"
-              element={<Dashboard />}
-            />
+            <Route path="/memberships" element={<Memberships />} />
 
-            <Route
-              path="/members"
-              element={<Members />}
-            />
+            <Route path="/entry-log" element={<EntryLog />} />
 
-            <Route
-              path="/memberships"
-              element={<Memberships />}
-            />
+            <Route path="/payments" element={<Payments />} />
 
-            <Route
-              path="/entry-log"
-              element={<EntryLog />}
-            />
+            <Route path="/equipment" element={<Equipment />} />
 
-            <Route
-              path="/payments"
-              element={<Payments />}
-            />
+            <Route path="/incidents" element={<Incidents />} />
 
-            <Route
-              path="/equipment"
-              element={<Equipment />}
-            />
-
-            <Route
-              path="/incidents"
-              element={<Incidents />}
-            />
-
-            <Route
-              path="/restricted-members"
-              element={<RestrictedMembers />}
-            />
+            <Route path="/restricted-members" element={<RestrictedMembers />} />
 
             <Route
               path="/membership-expiration"
               element={<MembershipExpiration />}
             />
 
-            {/* =====================================
-                ADMIN ONLY
-            ===================================== */}
-            <Route
-              element={
-                <ProtectedRoute allowedRoles={["admin"]} />
-              }
-            >
-              <Route
-                path="/activity-logs"
-                element={<ActivityLogs />}
-              />
+            <Route path="/products" element={<Products />} />
 
-              <Route
-                path="/staff-accounts"
-                element={<StaffAccounts />}
-              />
+            {/* ADMIN ONLY */}
+            <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+              <Route path="/activity-logs" element={<ActivityLogs />} />
+
+              <Route path="/staff-accounts" element={<StaffAccounts />} />
             </Route>
-
           </Route>
         </Route>
-
       </Routes>
     </BrowserRouter>
   );
