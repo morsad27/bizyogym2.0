@@ -1,0 +1,103 @@
+
+/* =========================================
+   BIZYO CUSTOMER PORTAL THEME
+   Black + Gold + White
+========================================= */
+
+.customer-theme {
+  --bizyo-black: #080808;
+  --bizyo-dark: #111111;
+  --bizyo-card: #181818;
+  --bizyo-card-hover: #222222;
+
+  --bizyo-gold: #f5c21b;
+  --bizyo-gold-hover: #dba900;
+
+  --bizyo-white: #ffffff;
+  --bizyo-text: #eeeeee;
+  --bizyo-muted: #a6a6a6;
+
+  --bizyo-border: #353535;
+
+  --bizyo-success: #22c55e;
+  --bizyo-danger: #ef4444;
+
+  min-height: 100vh;
+  background: var(--bizyo-black);
+  color: var(--bizyo-white);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.customer-theme *,
+.customer-theme *::before,
+.customer-theme *::after {
+  box-sizing: border-box;
+}
+
+.customer-theme button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.customer-theme .primary-btn {
+  background: var(--bizyo-gold);
+  color: #080808;
+  border: none;
+  border-radius: 7px;
+  padding: 12px 22px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.customer-theme .primary-btn:hover {
+  background: var(--bizyo-gold-hover);
+}
+
+.customer-theme .secondary-btn {
+  background: transparent;
+  color: var(--bizyo-gold);
+  border: 1px solid var(--bizyo-gold);
+  border-radius: 7px;
+  padding: 12px 22px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.customer-theme .secondary-btn:hover {
+  background: var(--bizyo-gold);
+  color: #080808;
+}
+
+.customer-theme .customer-card {
+  background: var(--bizyo-card);
+  border: 1px solid var(--bizyo-border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.customer-theme input,
+.customer-theme select,
+.customer-theme textarea {
+  background: var(--bizyo-dark);
+  color: var(--bizyo-white);
+  border: 1px solid var(--bizyo-border);
+  border-radius: 7px;
+  padding: 12px;
+  outline: none;
+}
+
+.customer-theme input:focus,
+.customer-theme select:focus,
+.customer-theme textarea:focus {
+  border-color: var(--bizyo-gold);
+}
+
+.customer-theme a {
+  color: var(--bizyo-gold);
+}
+.customer-brand-logo {
+  display: block;
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}

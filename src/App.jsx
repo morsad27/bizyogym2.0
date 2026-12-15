@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+// ADMIN AND STAFF PAGES
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Members from "./pages/Members";
@@ -12,20 +14,77 @@ import RestrictedMembers from "./pages/RestrictedMembers";
 import ActivityLogs from "./pages/ActivityLogs";
 import MembershipExpiration from "./pages/MembershipExpiration";
 import StaffAccounts from "./pages/StaffAccounts";
-import ProtectedRoute from "./components/ProtectedRoute";
 import Products from "./pages/Products";
+import ProtectedRoute from "./components/ProtectedRoute";
+import CustomerProtectedRoute from "./components/CustomerProtectedRoute";
+
+import CustomerLogin from "./customer/pages/CustomerLogin";
+
+// =========================================
+// TEMPORARY CUSTOMER PAGE PLACEHOLDERS
+// We will replace these with actual pages.
+// =========================================
+
+function CustomerHome() {
+  return (
+    <div>
+      <h1>Welcome to Bizyo Gym</h1>
+      <p>Your fitness journey starts here.</p>
+      <a href="/customer/login">Customer Login</a>
+    </div>
+  );
+}
+
+// function CustomerLogin() {
+//   return (
+//     <div>
+//       <h1>Bizyo Customer Login</h1>
+//       <p>Customer login page will be implemented next.</p>
+//     </div>
+//   );
+// }
+
+function CustomerDashboard() {
+  return (
+    <div>
+      <h1>Customer Dashboard</h1>
+      <p>Welcome to your Bizyo customer account.</p>
+    </div>
+  );
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* LOGIN */}
+        {/* =====================================
+            ADMIN AND STAFF LOGIN
+        ===================================== */}
+
         <Route path="/" element={<Login />} />
 
-        {/* LOGGED-IN USERS */}
+        {/* =====================================
+            PUBLIC CUSTOMER WEBSITE
+        ===================================== */}
+
+        <Route path="/customer" element={<CustomerHome />} />
+
+        <Route path="/customer/login" element={<CustomerLogin />} />
+
+        {/* =====================================
+            CUSTOMER PROTECTED ROUTES
+        ===================================== */}
+
+        <Route element={<CustomerProtectedRoute />}>
+          <Route path="/customer/dashboard" element={<CustomerDashboard />} />
+        </Route>
+
+        {/* =====================================
+            ADMIN AND STAFF ROUTES
+        ===================================== */}
+
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
-            {/* ADMIN + STAFF */}
             <Route path="/dashboard" element={<Dashboard />} />
 
             <Route path="/members" element={<Members />} />
@@ -50,6 +109,7 @@ function App() {
             <Route path="/products" element={<Products />} />
 
             {/* ADMIN ONLY */}
+
             <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
               <Route path="/activity-logs" element={<ActivityLogs />} />
 
