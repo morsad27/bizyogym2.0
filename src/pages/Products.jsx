@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   collection,
@@ -18,7 +19,8 @@ import "./Products.css";
 const initialForm = {
   name: "",
   description: "",
-  category: "Accessories",
+  category: "",
+  customCategory: "",
   price: "",
   stock: "",
   imageUrl: "",
@@ -39,14 +41,6 @@ function Products() {
   const [stockValues, setStockValues] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
-  const categories = [
-    "Accessories",
-    "Apparel",
-    "Supplements",
-    "Equipment",
-    "Others",
-  ];
 
   // =========================================
   // FETCH PRODUCTS
@@ -71,13 +65,33 @@ function Products() {
       },
       (error) => {
         console.error("Products fetch error:", error);
-        setError("Unable to load products. Check your Firestore permissions.");
+        setError(
+          "Unable to load products. Check your Firestore permissions.",
+        );
         setLoading(false);
       },
     );
 
     return () => unsubscribe();
   }, []);
+
+  // =========================================
+  // DYNAMIC CATEGORIES
+  // =========================================
+
+  const categories = useMemo(() => {
+    const uniqueCategories = [
+      ...new Set(
+        products
+          .map((product) => product.category?.trim())
+          .filter(Boolean),
+      ),
+    ];
+
+    return uniqueCategories.sort((a, b) =>
+      a.localeCompare(b),
+    );
+  }, [products]);
 
   // =========================================
   // FILTER PRODUCTS
@@ -90,7 +104,8 @@ function Products() {
         product.category?.toLowerCase().includes(search.toLowerCase());
 
       const matchesCategory =
-        categoryFilter === "All" || product.category === categoryFilter;
+        categoryFilter === "All" ||
+        product.category === categoryFilter;
 
       return matchesSearch && matchesCategory;
     });
@@ -112,7 +127,12 @@ function Products() {
 
   const openAddModal = () => {
     setEditingProduct(null);
-    setFormData(initialForm);
+
+    setFormData({
+      ...initialForm,
+      category: categories[0] || "",
+    });
+
     setError("");
     setShowModal(true);
   };
@@ -127,7 +147,8 @@ function Products() {
     setFormData({
       name: product.name || "",
       description: product.description || "",
-      category: product.category || "Accessories",
+      category: product.category || "",
+      customCategory: "",
       price: product.price ?? "",
       stock: product.stock ?? "",
       imageUrl: product.imageUrl || "",
@@ -162,9 +183,14 @@ function Products() {
     const price = Number(formData.price);
     const stock = Number(formData.stock);
 
+    const selectedCategory =
+      formData.category === "Others"
+        ? formData.customCategory.trim()
+        : formData.category.trim();
+
     if (
       !formData.name.trim() ||
-      !formData.category ||
+      !selectedCategory ||
       formData.price === "" ||
       formData.stock === ""
     ) {
@@ -178,7 +204,9 @@ function Products() {
     }
 
     if (!Number.isInteger(stock) || stock < 0) {
-      setError("Stock must be a whole number and cannot be negative.");
+      setError(
+        "Stock must be a whole number and cannot be negative.",
+      );
       return;
     }
 
@@ -189,7 +217,7 @@ function Products() {
       const productData = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        category: formData.category,
+        category: selectedCategory,
         price,
         stock,
         imageUrl: formData.imageUrl.trim(),
@@ -197,7 +225,10 @@ function Products() {
       };
 
       if (editingProduct) {
-        await updateDoc(doc(db, "products", editingProduct.id), productData);
+        await updateDoc(
+          doc(db, "products", editingProduct.id),
+          productData,
+        );
       } else {
         await addDoc(collection(db, "products"), {
           ...productData,
@@ -260,7 +291,9 @@ function Products() {
     }
 
     if (!Number.isInteger(newStock) || newStock < 0) {
-      alert("Stock must be a whole number and cannot be negative.");
+      alert(
+        "Stock must be a whole number and cannot be negative.",
+      );
       return;
     }
 
@@ -296,7 +329,9 @@ function Products() {
   ).length;
 
   const lowStockProducts = products.filter(
-    (product) => Number(product.stock) > 0 && Number(product.stock) <= 5,
+    (product) =>
+      Number(product.stock) > 0 &&
+      Number(product.stock) <= 5,
   ).length;
 
   const outOfStockProducts = products.filter(
@@ -316,7 +351,10 @@ function Products() {
         </div>
 
         {isAdmin && (
-          <button className="add-product-btn" onClick={openAddModal}>
+          <button
+            className="add-product-btn"
+            onClick={openAddModal}
+          >
             + Add Product
           </button>
         )}
@@ -413,7 +451,9 @@ function Products() {
                             className="product-image"
                           />
                         ) : (
-                          <div className="product-image-placeholder">📦</div>
+                          <div className="product-image-placeholder">
+                            📦
+                          </div>
                         )}
 
                         <div>
@@ -429,9 +469,12 @@ function Products() {
 
                     <td>
                       ₱
-                      {Number(product.price || 0).toLocaleString("en-PH", {
-                        minimumFractionDigits: 2,
-                      })}
+                      {Number(product.price || 0).toLocaleString(
+                        "en-PH",
+                        {
+                          minimumFractionDigits: 2,
+                        },
+                      )}
                     </td>
 
                     <td>
@@ -444,15 +487,22 @@ function Products() {
                             min="0"
                             step="1"
                             value={
-                              stockValues[product.id] ?? product.stock ?? 0
+                              stockValues[product.id] ??
+                              product.stock ??
+                              0
                             }
                             onChange={(e) =>
-                              handleStockChange(product.id, e.target.value)
+                              handleStockChange(
+                                product.id,
+                                e.target.value,
+                              )
                             }
                           />
 
                           <button
-                            onClick={() => handleUpdateStock(product)}
+                            onClick={() =>
+                              handleUpdateStock(product)
+                            }
                             disabled={
                               saving ||
                               stockValues[product.id] === undefined ||
@@ -485,20 +535,26 @@ function Products() {
                         <div className="product-actions">
                           <button
                             className="edit-product-btn"
-                            onClick={() => openEditModal(product)}
+                            onClick={() =>
+                              openEditModal(product)
+                            }
                           >
                             Edit
                           </button>
 
                           <button
                             className="delete-product-btn"
-                            onClick={() => handleDeleteProduct(product)}
+                            onClick={() =>
+                              handleDeleteProduct(product)
+                            }
                           >
                             Delete
                           </button>
                         </div>
                       ) : (
-                        <span className="staff-access-label">Stock access</span>
+                        <span className="staff-access-label">
+                          Stock access
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -515,9 +571,16 @@ function Products() {
         <div className="product-modal-overlay">
           <div className="product-modal">
             <div className="product-modal-header">
-              <h2>{editingProduct ? "Edit Product" : "Add New Product"}</h2>
+              <h2>
+                {editingProduct
+                  ? "Edit Product"
+                  : "Add New Product"}
+              </h2>
 
-              <button type="button" onClick={() => setShowModal(false)}>
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+              >
                 ×
               </button>
             </div>
@@ -579,13 +642,36 @@ function Products() {
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
+                    required
                   >
+                    <option value="">
+                      Select Category
+                    </option>
+
                     {categories.map((category) => (
-                      <option key={category} value={category}>
+                      <option
+                        key={category}
+                        value={category}
+                      >
                         {category}
                       </option>
                     ))}
+
+                    <option value="Others">Others</option>
                   </select>
+
+                  {formData.category === "Others" && (
+                    <input
+                      type="text"
+                      name="customCategory"
+                      value={formData.customCategory}
+                      onChange={handleChange}
+                      placeholder="Enter new category"
+                      maxLength="50"
+                      required
+                      style={{ marginTop: "10px" }}
+                    />
+                  )}
                 </div>
 
                 <div className="product-form-group">
@@ -619,7 +705,11 @@ function Products() {
                 />
               </div>
 
-              {error && <p className="product-form-error">{error}</p>}
+              {error && (
+                <p className="product-form-error">
+                  {error}
+                </p>
+              )}
 
               <div className="product-modal-actions">
                 <button
